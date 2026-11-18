@@ -76,7 +76,7 @@ const ObjectEditTable = forwardRef<HTMLTableElement, ObjectEditTableProps>(({pro
             element = elementMaker(className, changeEventHandler, object, property, elementFinder);
         }
         if (typeof element === "undefined") {
-            element = <input type="text" className={className} onChange={changeEventHandler} style={{width:"10em"}} />;
+            element = <input type="text" className={className} onChange={changeEventHandler} defaultValue={StringObject.from(object[property.physicalName]).toString()} style={{width:"10em"}} />;
         }
         return element;
     }

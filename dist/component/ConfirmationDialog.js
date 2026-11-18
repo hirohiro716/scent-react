@@ -33,15 +33,17 @@ const ConfirmationDialog = forwardRef(({ showing, dispatch, message, okFunction,
         const target = e.target;
         const button = target;
         button.disabled = true;
-        if (okFunction) {
-            try {
+        try {
+            if (okFunction) {
                 await okFunction();
             }
-            catch (error) {
-                console.log(error);
-            }
+            dispatch(false);
         }
-        dispatch(false);
+        catch (error) {
+            setAlreadyPressed(false);
+            button.disabled = false;
+            console.log(error);
+        }
     };
     const cancelEvent = async (e) => {
         if (alreadyPressed) {
@@ -65,7 +67,7 @@ const ConfirmationDialog = forwardRef(({ showing, dispatch, message, okFunction,
             preRef.current.focus();
         }
     }, [showing]);
-    return (React.createElement(Popup, { showing: showing, dispatch: dispatch, width: width, isCloseOnBackgroundClick: false, closeButtonStyle: { display: "none" }, overlayBackgroundStyle: overlayBackgroundStyle, cancelFunction: cancelFunction, style: style, ref: ref, ...props },
+    return (React.createElement(Popup, { showing: showing, dispatch: dispatch, width: width, isDefaultCloseOperationEnabled: false, closeButtonStyle: { display: "none" }, overlayBackgroundStyle: overlayBackgroundStyle, cancelFunction: cancelFunction, style: style, ref: ref, ...props },
         React.createElement("pre", { style: preStyle, tabIndex: 0, ref: preRef }, message),
         React.createElement("div", { style: buttonsStyle },
             React.createElement("button", { type: "button", onClick: okEvent }, "OK"),

@@ -11,9 +11,10 @@ export default class StillCamera {
     constructor(refObject: RefObject<HTMLDivElement | null>);
     private refObject;
     private divDefaultChildNodes;
-    private mediaStream;
+    private mediaStreams;
     private htmlVideoElement;
     private htmlCanvasElement;
+    private isStopRequested;
     /**
      * カメラを起動する。
      *

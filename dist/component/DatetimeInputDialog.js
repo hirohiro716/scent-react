@@ -61,8 +61,15 @@ const DatetimeInputDialog = forwardRef(({ showing, dispatch, message, defaultDat
         const target = e.target;
         const button = target;
         button.disabled = true;
-        await okFunction(datetime);
-        dispatch(false);
+        try {
+            await okFunction(datetime);
+            dispatch(false);
+        }
+        catch (error) {
+            setAlreadyPressed(false);
+            button.disabled = false;
+            console.log(error);
+        }
     };
     const cancelEvent = async (e) => {
         if (alreadyPressed) {
@@ -86,7 +93,7 @@ const DatetimeInputDialog = forwardRef(({ showing, dispatch, message, defaultDat
             preRef.current.focus();
         }
     }, [showing]);
-    return (React.createElement(Popup, { showing: showing, dispatch: dispatch, width: width, isCloseOnBackgroundClick: false, closeButtonStyle: { display: "none" }, overlayBackgroundStyle: overlayBackgroundStyle, cancelFunction: cancelFunction, ref: ref, ...props },
+    return (React.createElement(Popup, { showing: showing, dispatch: dispatch, width: width, isDefaultCloseOperationEnabled: false, closeButtonStyle: { display: "none" }, overlayBackgroundStyle: overlayBackgroundStyle, cancelFunction: cancelFunction, ref: ref, ...props },
         React.createElement("pre", { style: preStyle, tabIndex: 0, ref: preRef }, message),
         React.createElement("form", { style: formStyle, onSubmit: (e) => e.preventDefault() },
             React.createElement("input", { type: "date", defaultValue: defaultDatetime ? defaultDatetime.toStringOnlyDate() : Datetime.from().toStringOnlyDate(), style: { ...dateInputInternalStyle, ...inputStyle }, ref: dateInputRef }),

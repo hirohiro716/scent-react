@@ -103,12 +103,20 @@ const StillCameraPopup = forwardRef(({ showing, dispatch, mimeType = "image/png"
                     canvas.height = height;
                     canvas.width = width;
                 });
+            }).catch((error) => {
+                console.log(error);
+                dispatch(false);
             });
         }
         else {
             camera.stop();
         }
     }, [showing]);
+    useEffect(() => {
+        return () => {
+            camera.stop();
+        };
+    }, []);
     return (React.createElement(Popup, { showing: showing, dispatch: dispatch, width: "auto", ...props },
         React.createElement("div", { style: { ...divStyle, ...style }, ref: ref },
             React.createElement("div", { style: videoDivStyle, ref: videoDivRef },

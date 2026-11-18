@@ -74,8 +74,14 @@ const DatetimeInputDialog = forwardRef<HTMLDivElement, DatetimeInputDialogProps>
         const target: any = e.target;
         const button: HTMLButtonElement = target;
         button.disabled = true;
-        await okFunction(datetime);
-        dispatch(false);
+        try {
+            await okFunction(datetime);
+            dispatch(false);
+        } catch (error: any) {
+            setAlreadyPressed(false);
+            button.disabled = false;
+            console.log(error);
+        }
     }
     const cancelEvent =  async (e: MouseEvent) => {
         if (alreadyPressed) {
@@ -99,7 +105,7 @@ const DatetimeInputDialog = forwardRef<HTMLDivElement, DatetimeInputDialogProps>
         }
     }, [showing]);
     return (
-        <Popup showing={showing} dispatch={dispatch} width={width} isCloseOnBackgroundClick={false} closeButtonStyle={{display:"none"}} overlayBackgroundStyle={overlayBackgroundStyle} cancelFunction={cancelFunction} ref={ref} {...props}>
+        <Popup showing={showing} dispatch={dispatch} width={width} isDefaultCloseOperationEnabled={false} closeButtonStyle={{display:"none"}} overlayBackgroundStyle={overlayBackgroundStyle} cancelFunction={cancelFunction} ref={ref} {...props}>
             <pre style={preStyle} tabIndex={0} ref={preRef}>{message}</pre>
             <form style={formStyle} onSubmit={(e) => e.preventDefault()}>
                 <input type="date" defaultValue={defaultDatetime ? defaultDatetime.toStringOnlyDate() : Datetime.from().toStringOnlyDate()} style={{...dateInputInternalStyle, ...inputStyle}} ref={dateInputRef} />

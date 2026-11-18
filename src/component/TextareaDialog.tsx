@@ -62,8 +62,14 @@ const TextareaDialog = forwardRef<HTMLDivElement, TextareaDialogProps>(({showing
         const target: any = e.target;
         const button: HTMLButtonElement = target;
         button.disabled = true;
-        await okFunction(StringObject.from(textareaRef.current.value).toString());
-        dispatch(false);
+        try {
+            await okFunction(StringObject.from(textareaRef.current.value).toString());
+            dispatch(false);
+        } catch (error: any) {
+            setAlreadyPressed(false);
+            button.disabled = false;
+            console.log(error);
+        }
     }
     const cancelEvent =  async (e: MouseEvent) => {
         if (alreadyPressed) {
@@ -87,7 +93,7 @@ const TextareaDialog = forwardRef<HTMLDivElement, TextareaDialogProps>(({showing
         }
     }, [showing]);
     return (
-        <Popup showing={showing} dispatch={dispatch} width={width} isCloseOnBackgroundClick={false} closeButtonStyle={{display:"none"}} overlayBackgroundStyle={overlayBackgroundStyle} cancelFunction={cancelFunction} ref={ref} {...props}>
+        <Popup showing={showing} dispatch={dispatch} width={width} isDefaultCloseOperationEnabled={false} closeButtonStyle={{display:"none"}} overlayBackgroundStyle={overlayBackgroundStyle} cancelFunction={cancelFunction} ref={ref} {...props}>
             <pre style={preStyle} tabIndex={0} ref={preRef}>{message}</pre>
             <form style={formStyle} onSubmit={(e) => e.preventDefault()}>
                 <textarea defaultValue={defaultValue} style={{...textareaInternalStyle, ...textareaStyle}} ref={textareaRef} />

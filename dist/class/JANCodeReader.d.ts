@@ -19,6 +19,8 @@ export default class JANCodeReader {
     setValidator(validator: (rawString: string) => boolean): void;
     private htmlVideoElement;
     private divDefaultChildNodes;
+    private mutationObserver;
+    private quaggaOnDetectedEventHandler;
     /**
      * 読み取りを開始する。内部で生成されるHTMLVideoElementに対して処理が必要ならコールバックを指定する。
      *

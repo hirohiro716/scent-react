@@ -1,4 +1,4 @@
-import React, { ReactEventHandler, useState } from "react";
+import React, { ReactEventHandler, useMemo } from "react";
 import { CSSProperties, Dispatch, forwardRef, HTMLAttributes, ReactElement, SetStateAction } from "react";
 import { Datetime, StringObject } from "scent-typescript";
 
@@ -21,7 +21,7 @@ type NearbyTimeTouchInputProps = HTMLAttributes<HTMLDivElement> & {
  * @param props 
  * @returns 
  */
-const NearbyTimeTouchInput = forwardRef<HTMLDivElement, NearbyTimeTouchInputProps>(({date, dispatch, incrementMinutes = 10, style, selectElementStyle: inputStyle, buttonElementStyle: buttonStyle, ...props}, ref): ReactElement => {
+const NearbyTimeTouchInput = forwardRef<HTMLDivElement, NearbyTimeTouchInputProps>(({date, dispatch, incrementMinutes = 10, style, selectElementStyle: selectStyle, buttonElementStyle: buttonStyle, ...props}, ref): ReactElement => {
     const internalStyle: CSSProperties = {};
     internalStyle.display = "inline-block";
     const rowStyle: CSSProperties = {};
@@ -34,28 +34,32 @@ const NearbyTimeTouchInput = forwardRef<HTMLDivElement, NearbyTimeTouchInputProp
     selectElementInternalStyle.textAlign = "center";
     const buttonElementInternalStyle: CSSProperties = {};
     buttonElementInternalStyle.width = "2em";
-    const [currentTime] = useState<Datetime>(date ? date : new Datetime());
+    const currentTime = useMemo<Datetime>(() => date ? date : new Datetime(), [date]);
     const hourChangeEventHandler: ReactEventHandler<HTMLSelectElement> = (event: React.ChangeEvent<HTMLSelectElement>) => {
         const hour = StringObject.from(event.currentTarget.value).toNumber();
         if (hour !== null) {
-            currentTime.setHour(hour);
-            dispatch(currentTime.clone());
+            const time = currentTime.clone();
+            time.setHour(hour);
+            dispatch(time);
         }
     }
     const minuteChangeEventHandler: ReactEventHandler<HTMLSelectElement> = (event: React.ChangeEvent<HTMLSelectElement>) => {
         const minute = StringObject.from(event.currentTarget.value).toNumber();
         if (minute !== null) {
-            currentTime.setMinute(minute);
-            dispatch(currentTime.clone());
+            const time = currentTime.clone();
+            time.setMinute(minute);
+            dispatch(time);
         }
     }
     const goForwardMinute = () => {
-        currentTime.addMinute(incrementMinutes);
-        dispatch(currentTime.clone());
+        const futureTime = currentTime.clone();
+        futureTime.addMinute(incrementMinutes);
+        dispatch(futureTime);
     }
     const goBackMinute = () => {
-        currentTime.addMinute(incrementMinutes * -1);
-        dispatch(currentTime.clone());
+        const pastTime = currentTime.clone();
+        pastTime.addMinute(incrementMinutes * -1);
+        dispatch(pastTime);
     }
     const dialogID = new StringObject(props.id);
     if (dialogID.length() === 0) {
@@ -64,17 +68,17 @@ const NearbyTimeTouchInput = forwardRef<HTMLDivElement, NearbyTimeTouchInputProp
     return (
         <div style={{...internalStyle, ...style}} ref={ref} {...props}>
             <div style={rowStyle}>
-                <select onChange={hourChangeEventHandler} value={currentTime.getHour()}>
+                <select onChange={hourChangeEventHandler} value={currentTime.getHour()} style={{...selectElementInternalStyle, ...selectStyle}}>
                     {[...Array(24)].map((value, hour) => {
                         return (
-                            <option key={dialogID.append("-hour-option").append(hour).toString()} value={hour}>{hour}時</option>
+                            <option key={dialogID.clone().append("-hour-option").append(hour).toString()} value={hour}>{hour}時</option>
                         );
                     })}
                 </select>
-                <select onChange={minuteChangeEventHandler} value={currentTime.getMinute()}>
+                <select onChange={minuteChangeEventHandler} value={currentTime.getMinute()} style={{...selectElementInternalStyle, ...selectStyle}}>
                     {[...Array(60)].map((value, minute) => {
                         return (
-                            <option key={dialogID.append("-minute-option").append(minute).toString()} value={minute}>{minute}分</option>
+                            <option key={dialogID.clone().append("-minute-option").append(minute).toString()} value={minute}>{minute}分</option>
                         );
                     })}
                 </select>

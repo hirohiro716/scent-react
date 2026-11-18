@@ -53,7 +53,10 @@ const Hint = forwardRef(({ targetSelector, animationForShowing, animationForHidi
             paragraphElement.style.height = "";
             previousActiveElement.current = activeElement;
         }
-        window.document.addEventListener("focusin", (event) => {
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [targetSelector]);
+    useEffect(() => {
+        const documentFocusinEventHandler = (event) => {
             const paragraphElement = paragraphRef.current;
             if (paragraphElement === null || paragraphHeight.current === null) {
                 return;
@@ -91,9 +94,12 @@ const Hint = forwardRef(({ targetSelector, animationForShowing, animationForHidi
                     paragraphElement.style.height = paragraphHeight.current + "px";
                 }
             });
-        });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [targetSelector]);
+        };
+        window.document.addEventListener("focusin", documentFocusinEventHandler);
+        return () => {
+            window.document.removeEventListener("focusin", documentFocusinEventHandler);
+        };
+    }, [targetSelector, animationForShowing, animationForHiding]);
     return (React.createElement("p", { style: { ...paragraphInternalStyle, ...style }, ref: paragraphRef, ...props }, props.children));
 });
 Hint.displayName = "Hint";

@@ -30,9 +30,12 @@ const NoticeBanner = forwardRef<HTMLDivElement, NoticeBannerProps>(({message, di
         if (StringObject.from(message).length() === 0) {
             return;
         }
-        setTimeout(() => {
+        const id = setTimeout(() => {
             dispatch(undefined);
         }, timeoutMilliseconds);
+        return () => {
+            clearTimeout(id);
+        };
     }, [message, dispatch, timeoutMilliseconds]);
     return (
         <ErrorBanner message={message} dispatch={dispatch} top={top} width={width} style={{...bannerStyle, ...style}} ref={ref} {...props} />

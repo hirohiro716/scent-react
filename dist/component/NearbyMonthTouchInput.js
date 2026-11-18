@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo } from "react";
 import { forwardRef } from "react";
 import { Datetime, StringObject } from "scent-typescript";
 /**
@@ -24,14 +24,16 @@ const NearbyMonthTouchInput = forwardRef(({ date, dispatch, style, inputStyle, b
     inputInternalStyle.textAlign = "center";
     const buttonInternalStyle = {};
     buttonInternalStyle.width = "2em";
-    const [currentMonth] = useState(date ? date : new Datetime());
+    const currentMonth = useMemo(() => date ? date : new Datetime(), [date]);
     const goForwardMonth = () => {
-        currentMonth.addMonth(1);
-        dispatch(currentMonth.clone());
+        const futureMonth = currentMonth.clone();
+        futureMonth.addMonth(1);
+        dispatch(futureMonth);
     };
     const goBackMonth = () => {
-        currentMonth.addMonth(-1);
-        dispatch(currentMonth.clone());
+        const pastMonth = currentMonth.clone();
+        pastMonth.addMonth(-1);
+        dispatch(pastMonth);
     };
     return (React.createElement("div", { style: { ...internalStyle, ...style }, ref: ref, ...props },
         React.createElement("div", { style: rowStyle },

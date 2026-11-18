@@ -32,6 +32,10 @@ export default class JANCodeReader {
 
     private divDefaultChildNodes: undefined | ChildNode[] = undefined;
 
+    private mutationObserver: MutationObserver | undefined = undefined;
+
+    private quaggaOnDetectedEventHandler: undefined | ((result: any) => void) = undefined;
+
     /**
      * 読み取りを開始する。内部で生成されるHTMLVideoElementに対して処理が必要ならコールバックを指定する。
      * 
@@ -45,8 +49,8 @@ export default class JANCodeReader {
             }
             const maximumWidth = this.refObject.current.style.maxWidth;
             const maximumHeight = this.refObject.current.style.maxHeight;
-            this.divDefaultChildNodes = [...this.refObject.current.childNodes];
-            const observer = new MutationObserver((mutations) => {
+            this.divDefaultChildNodes = Array.from(this.refObject.current.childNodes);
+            this.mutationObserver = new MutationObserver((mutations) => {
                 for (const mutation of mutations) {
                     if (mutation.type === "childList") {
                         for (const node of mutation.addedNodes.values()) {
@@ -58,8 +62,8 @@ export default class JANCodeReader {
                                     video.style.maxHeight = maximumHeight;
                                     video.onplaying = () => {
                                         video.style.border = "1px solid #ccc";
-                                        if (this.refObject.current) {
-                                            for (const node of this.refObject.current.childNodes) {
+                                        if (typeof this.divDefaultChildNodes !== "undefined") {
+                                            for (const node of this.divDefaultChildNodes) {
                                                 node.remove();
                                             }
                                         }
@@ -78,8 +82,11 @@ export default class JANCodeReader {
                     }
                 }
             });
-            observer.observe(this.refObject.current, { childList: true });
-            Quagga.onDetected((result: any) => {
+            this.mutationObserver.observe(this.refObject.current, {childList: true});
+            if (this.quaggaOnDetectedEventHandler) {
+                Quagga.offDetected(this.quaggaOnDetectedEventHandler);
+            }
+            this.quaggaOnDetectedEventHandler = (result: any) => {
                 if (typeof result !== "undefined") {
                     if (this.validator && this.validator(result.codeResult.code) === false) {
                         return;
@@ -87,7 +94,11 @@ export default class JANCodeReader {
                     resolve(result.codeResult.code);
                     this.stop();
                 }
-            });
+                if (this.mutationObserver) {
+                    this.mutationObserver.disconnect();
+                }
+            }
+            Quagga.onDetected(this.quaggaOnDetectedEventHandler);
             let numOfWorkers = navigator.hardwareConcurrency;
             if (numOfWorkers > 2) {
                 numOfWorkers -= 2;
@@ -146,11 +157,14 @@ export default class JANCodeReader {
             Quagga.stop();
         } catch (error: any) {
         }
+        if (this.mutationObserver) {
+            this.mutationObserver.disconnect();
+        }
         if (this.htmlVideoElement) {
             this.htmlVideoElement.srcObject = null;
         }
         if (this.refObject.current) {
-            for (const node of this.refObject.current.childNodes) {
+            for (const node of Array.from(this.refObject.current.childNodes)) {
                 node.remove();
             }
             if (this.divDefaultChildNodes) {

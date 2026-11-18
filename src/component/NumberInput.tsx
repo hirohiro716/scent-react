@@ -16,7 +16,7 @@ type NumberInputProps = InputHTMLAttributes<HTMLInputElement> & {
  * @param props 
  * @returns 
  */
-const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(({isAllowDecimals = true, isAllowNegativeNumbers = true, isSelectAllOnFocus = true, style, onFocus, onBlur, onChange, ...props}: NumberInputProps, ref): ReactElement => {
+const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(({isAllowDecimals = true, isAllowNegativeNumbers = true, isSelectAllOnFocus = true, style, onFocus, onChange, ...props}: NumberInputProps, ref): ReactElement => {
     const inputInternalStyle: CSSProperties = {};
     inputInternalStyle.textAlign = "right";
     const inputFocusEventHandler: ReactEventHandler<HTMLInputElement> = (event: React.FocusEvent<HTMLInputElement>) => {
@@ -25,17 +25,6 @@ const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(({isAllowDeci
         }
         if (onFocus) {
             onFocus(event);
-        }
-    }
-    const inputBlurEventHandler: ReactEventHandler<HTMLInputElement> = (event: React.FocusEvent<HTMLInputElement>) => {
-        const input: HTMLInputElement = event.target as HTMLInputElement;
-        const value = new StringObject(input.value);
-        if (value.clone().extract(-1).equals(".")) {
-            value.extract(0, -1);
-        }
-        input.value = value.toString();
-        if (onBlur) {
-            onBlur(event);
         }
     }
     const inpuChangeEventHandler: ReactEventHandler<HTMLInputElement> = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,7 +57,7 @@ const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(({isAllowDeci
         }
     }
     return (
-        <input type="text" inputMode="decimal" autoComplete="tel-extension" style={{...inputInternalStyle, ...style}} onFocus={inputFocusEventHandler} onBlur={inputBlurEventHandler} onChange={inpuChangeEventHandler} ref={ref} {...props} />
+        <input type="text" inputMode="decimal" autoComplete="tel-extension" style={{...inputInternalStyle, ...style}} onFocus={inputFocusEventHandler} onChange={inpuChangeEventHandler} ref={ref} {...props} />
     );
 });
 NumberInput.displayName = "NumberInput";

@@ -18,7 +18,7 @@ type TimeInputProps = InputHTMLAttributes<HTMLInputElement> & {
  * @param props 
  * @returns 
  */
-const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(({baseDate, defaultDatetime, isSelectAllOnFocus = true, changeWithUpAndDownKeys = "none", value, style, onFocus, onBlur, onKeyDown, ...props}: TimeInputProps, ref): ReactElement => {
+const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(({baseDate, defaultDatetime, isSelectAllOnFocus = true, changeWithUpAndDownKeys = "none", style, onFocus, onBlur, onKeyDown, ...props}: TimeInputProps, ref): ReactElement => {
     const inputInternalStyle: CSSProperties = {};
     inputInternalStyle.width = "6em";
     inputInternalStyle.textAlign = "center";
@@ -97,7 +97,7 @@ const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(({baseDate, defau
         }
     }
     return (
-        <input type="text" inputMode="decimal" data-base-date={baseDate} data-datetime={datetime ? datetime.toString() : undefined} value={value} defaultValue={datetime ? datetime.toString(DatetimeFormat.hourAndMinute) : undefined} style={{...style, ...inputInternalStyle}} onFocus={inputFocusEventHandler} onBlur={inputBlurEventHandler} onKeyDown={inputKeyDownEventHandler} ref={ref} {...props} />
+        <input type="text" inputMode="decimal" data-base-date={baseDate} data-datetime={datetime ? datetime.toString() : undefined} defaultValue={datetime ? datetime.toString(DatetimeFormat.hourAndMinute) : undefined} style={{...inputInternalStyle, ...style}} onFocus={inputFocusEventHandler} onBlur={inputBlurEventHandler} onKeyDown={inputKeyDownEventHandler} ref={ref} {...props} />
     );
 });
 TimeInput.displayName = "TimeInput";

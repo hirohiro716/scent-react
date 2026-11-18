@@ -111,11 +111,19 @@ const StillCameraPopup = forwardRef<HTMLDivElement, StillCameraPopupProps>(({sho
                     canvas.height = height;
                     canvas.width = width;
                 });
+            }).catch((error: any) => {
+                console.log(error);
+                dispatch(false);
             });
         } else {
             camera.stop();
         }
     }, [showing]);
+    useEffect(() => {
+        return () => {
+            camera.stop();
+        };
+    }, []);
     return (
         <Popup showing={showing} dispatch={dispatch} width="auto" {...props} >
             <div style={{...divStyle, ...style}} ref={ref}>

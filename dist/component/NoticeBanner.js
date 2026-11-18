@@ -21,9 +21,12 @@ const NoticeBanner = forwardRef(({ message, dispatch, top, width, timeoutMillise
         if (StringObject.from(message).length() === 0) {
             return;
         }
-        setTimeout(() => {
+        const id = setTimeout(() => {
             dispatch(undefined);
         }, timeoutMilliseconds);
+        return () => {
+            clearTimeout(id);
+        };
     }, [message, dispatch, timeoutMilliseconds]);
     return (React.createElement(ErrorBanner, { message: message, dispatch: dispatch, top: top, width: width, style: { ...bannerStyle, ...style }, ref: ref, ...props }));
 });

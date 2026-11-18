@@ -18,11 +18,13 @@ export default class StillCamera {
 
     private divDefaultChildNodes: undefined | ChildNode[] = undefined;
 
-    private mediaStream: MediaStream | undefined;
+    private mediaStreams: MediaStream[] = [];
 
     private htmlVideoElement: HTMLVideoElement | undefined;
 
     private htmlCanvasElement: HTMLCanvasElement | undefined;
+
+    private isStopRequested: boolean = false;
 
     /**
      * カメラを起動する。
@@ -32,25 +34,30 @@ export default class StillCamera {
      * @throws Error div要素が見つからなかった場合。
      */
     public async start(facingMode: "user" | "environment" = "environment"): Promise<{video: HTMLVideoElement, canvas: HTMLCanvasElement}> {
-        if (this.refObject.current === null || this.mediaStream) {
+        if (this.refObject.current === null || this.mediaStreams.length > 0) {
             throw new Error("No div elements available.");
         }
+        this.isStopRequested = false;
         const maximumWidth = this.refObject.current.style.maxWidth;
         const maximumHeight = this.refObject.current.style.maxHeight;
         this.divDefaultChildNodes = [...this.refObject.current.childNodes];
         const config: MediaStreamConstraints = {
             video: {
                 facingMode: facingMode,
-                width: { ideal: 1920 },
-                height: { ideal: 1080 },
+                width: {ideal: 1920},
+                height: {ideal: 1080},
             },
             audio: false
         }
         const mediaStream = await navigator.mediaDevices.getUserMedia(config);
+        this.mediaStreams.push(mediaStream);
+        if (this.mediaStreams.length > 1 || this.isStopRequested) {
+            this.stop();
+            throw new Error("Incorrect operation.");
+        }
         if (this.refObject.current === null) {
             throw new Error("No div elements available.");
         }
-        this.mediaStream = mediaStream;
         const video = document.createElement("video");
         this.refObject.current.append(video);
         video.style.maxWidth = maximumWidth;
@@ -70,7 +77,7 @@ export default class StillCamera {
         video.muted = true;
         video.playsInline = true;
         video.srcObject = mediaStream;
-        video.play();
+        video.play().catch((error: any) => console.log(error));
         this.htmlVideoElement = video;
         const canvas = document.createElement("canvas");
         canvas.style.maxWidth = maximumWidth;
@@ -139,27 +146,26 @@ export default class StillCamera {
      * カメラを停止する。
      */
     public stop(): void {
-        if (this.mediaStream) {
-            this.mediaStream.getTracks().forEach((track) => {
+        this.isStopRequested = true;
+        for (const mediaStream of Array.from(this.mediaStreams)) {
+            mediaStream.getTracks().forEach((track) => {
                 track.stop();
             });
+            this.mediaStreams.splice(this.mediaStreams.indexOf(mediaStream), 1);
         }
         if (this.htmlVideoElement) {
             this.htmlVideoElement.srcObject = null;
         }
         if (this.refObject.current) {
-            for (const node of this.refObject.current.childNodes) {
+            for (const node of Array.from(this.refObject.current.childNodes)) {
                 node.remove();
             }
             if (this.divDefaultChildNodes) {
                 for (const node of this.divDefaultChildNodes) {
-                    const anyNode: any = node;
-                    const element: HTMLElement = anyNode;
-                    this.refObject.current.append(element);
+                    this.refObject.current.append(node as HTMLElement);
                 }
             }
         }
-        this.mediaStream = undefined;
         this.htmlVideoElement = undefined;
         this.htmlCanvasElement = undefined;
     }

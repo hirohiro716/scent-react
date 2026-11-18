@@ -44,7 +44,7 @@ export default class CanvasStringRenderer extends GraphicalString<CanvasRenderin
 
     protected measureTextSize(text: string): Dimension {
         const metrics = this.context.measureText(text);
-        return {width: metrics.width, height: metrics.actualBoundingBoxAscent + metrics.fontBoundingBoxDescent};
+        return {width: metrics.width, height: metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent};
     }
 
     public fill(x: number, y: number): Dimension {

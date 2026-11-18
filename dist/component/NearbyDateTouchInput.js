@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo } from "react";
 import { forwardRef } from "react";
 import { Datetime, StringObject } from "scent-typescript";
 /**
@@ -24,14 +24,16 @@ const NearbyDateTouchInput = forwardRef(({ date, dispatch, style, inputStyle, bu
     inputInternalStyle.textAlign = "center";
     const buttonInternalStyle = {};
     buttonInternalStyle.width = "2em";
-    const [currentDate] = useState(date ? date : new Datetime());
+    const currentDate = useMemo(() => date ? date : new Datetime(), [date]);
     const goForwardDay = () => {
-        currentDate.addDay(1);
-        dispatch(currentDate.clone());
+        const futureDate = currentDate.clone();
+        futureDate.addDay(1);
+        dispatch(futureDate);
     };
     const goBackDay = () => {
-        currentDate.addDay(-1);
-        dispatch(currentDate.clone());
+        const pastDate = currentDate.clone();
+        pastDate.addDay(-1);
+        dispatch(pastDate);
     };
     return (React.createElement("div", { style: { ...internalStyle, ...style }, ref: ref, ...props },
         React.createElement("div", { style: rowStyle },

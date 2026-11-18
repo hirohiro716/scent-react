@@ -9,6 +9,8 @@ export default class StillCamera {
      */
     constructor(refObject) {
         this.divDefaultChildNodes = undefined;
+        this.mediaStreams = [];
+        this.isStopRequested = false;
         this.refObject = refObject;
     }
     /**
@@ -19,9 +21,10 @@ export default class StillCamera {
      * @throws Error div要素が見つからなかった場合。
      */
     async start(facingMode = "environment") {
-        if (this.refObject.current === null || this.mediaStream) {
+        if (this.refObject.current === null || this.mediaStreams.length > 0) {
             throw new Error("No div elements available.");
         }
+        this.isStopRequested = false;
         const maximumWidth = this.refObject.current.style.maxWidth;
         const maximumHeight = this.refObject.current.style.maxHeight;
         this.divDefaultChildNodes = [...this.refObject.current.childNodes];
@@ -34,10 +37,14 @@ export default class StillCamera {
             audio: false
         };
         const mediaStream = await navigator.mediaDevices.getUserMedia(config);
+        this.mediaStreams.push(mediaStream);
+        if (this.mediaStreams.length > 1 || this.isStopRequested) {
+            this.stop();
+            throw new Error("Incorrect operation.");
+        }
         if (this.refObject.current === null) {
             throw new Error("No div elements available.");
         }
-        this.mediaStream = mediaStream;
         const video = document.createElement("video");
         this.refObject.current.append(video);
         video.style.maxWidth = maximumWidth;
@@ -57,7 +64,7 @@ export default class StillCamera {
         video.muted = true;
         video.playsInline = true;
         video.srcObject = mediaStream;
-        video.play();
+        video.play().catch((error) => console.log(error));
         this.htmlVideoElement = video;
         const canvas = document.createElement("canvas");
         canvas.style.maxWidth = maximumWidth;
@@ -124,27 +131,26 @@ export default class StillCamera {
      * カメラを停止する。
      */
     stop() {
-        if (this.mediaStream) {
-            this.mediaStream.getTracks().forEach((track) => {
+        this.isStopRequested = true;
+        for (const mediaStream of Array.from(this.mediaStreams)) {
+            mediaStream.getTracks().forEach((track) => {
                 track.stop();
             });
+            this.mediaStreams.splice(this.mediaStreams.indexOf(mediaStream), 1);
         }
         if (this.htmlVideoElement) {
             this.htmlVideoElement.srcObject = null;
         }
         if (this.refObject.current) {
-            for (const node of this.refObject.current.childNodes) {
+            for (const node of Array.from(this.refObject.current.childNodes)) {
                 node.remove();
             }
             if (this.divDefaultChildNodes) {
                 for (const node of this.divDefaultChildNodes) {
-                    const anyNode = node;
-                    const element = anyNode;
-                    this.refObject.current.append(element);
+                    this.refObject.current.append(node);
                 }
             }
         }
-        this.mediaStream = undefined;
         this.htmlVideoElement = undefined;
         this.htmlCanvasElement = undefined;
     }

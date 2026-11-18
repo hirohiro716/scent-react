@@ -73,7 +73,7 @@ const SelectionDialog = forwardRef(({ showing, dispatch, message, selectableItem
     const switchEvent = () => {
         const switchedItems = [];
         for (const selectableItem of selectableItems) {
-            if (selectedItems.includes(selectableItem) === false) {
+            if (selectedItems.includes(selectableItem) === false && switchedItems.includes(selectableItem) === false) {
                 switchedItems.push(selectableItem);
             }
         }
@@ -137,7 +137,7 @@ const SelectionDialog = forwardRef(({ showing, dispatch, message, selectableItem
         }
         return id;
     }, [props.id]);
-    return (React.createElement(Popup, { showing: showing, dispatch: dispatch, width: width, isCloseOnBackgroundClick: false, closeButtonStyle: { display: "none" }, overlayBackgroundStyle: overlayBackgroundStyle, cancelFunction: cancelFunction, ref: ref, ...props },
+    return (React.createElement(Popup, { showing: showing, dispatch: dispatch, width: width, isDefaultCloseOperationEnabled: false, closeButtonStyle: { display: "none" }, overlayBackgroundStyle: overlayBackgroundStyle, cancelFunction: cancelFunction, ref: ref, ...props },
         React.createElement("pre", { style: preStyle, tabIndex: 0, ref: preRef }, message),
         React.createElement("form", { style: formStyle, ref: formRef, onSubmit: (e) => e.preventDefault() }, Array.from(new Set(selectableItems)).map((selectableItem) => {
             const displayText = displayTextMaker ? displayTextMaker(selectableItem) : undefined;

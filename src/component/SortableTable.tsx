@@ -1,6 +1,6 @@
 import React, { CSSProperties, Dispatch, HTMLAttributes, MouseEventHandler, PointerEventHandler, ReactElement, SetStateAction, TouchEventHandler, forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { Column, DeviceInformation, StringObject } from "scent-typescript";
-import RecordTable from "./RecordTable";
+import RecordTable from "./RecordTable.js";
 
 type SortableListProps = HTMLAttributes<HTMLTableElement> & {
     columns: Column[],
@@ -141,14 +141,14 @@ const SortableTable = forwardRef<HTMLTableElement, SortableListProps>(({columns,
             moveTableRowClone(dragElement, event.clientY);
             changeTableRowStyleOnDragOver(event.clientX, event.clientY);
         }
-        window.document.body.onmousemove = mouseMoveEventHandler;
+        window.document.body.addEventListener("mousemove", mouseMoveEventHandler);
         const mouseUpEventHandler = () => {
             dragElement.style.display = "none";
             changeTableRowStyleOnDragOver(0, 0);
             window.document.body.removeEventListener("mousemove", mouseMoveEventHandler);
             window.document.body.removeEventListener("mouseup", mouseUpEventHandler);
         }
-        window.document.body.onmouseup = mouseUpEventHandler;
+        window.document.body.addEventListener("mouseup", mouseUpEventHandler);
     }
     const tableRowMouseUpEventHandler: MouseEventHandler = (event: React.MouseEvent) => {
         if (typeof records === "undefined" || dragElementRef.current === null || event.button !== 0) {

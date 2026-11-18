@@ -44,14 +44,16 @@ const ConfirmationDialog = forwardRef<HTMLDivElement, ConfirmationDialogProps>((
         const target: any = e.target;
         const button: HTMLButtonElement = target;
         button.disabled = true;
-        if (okFunction) {
-            try {
+        try {
+            if (okFunction) {
                 await okFunction();
-            } catch (error: any) {
-                console.log(error);
             }
+            dispatch(false);
+        } catch (error: any) {
+            setAlreadyPressed(false);
+            button.disabled = false;
+            console.log(error);
         }
-        dispatch(false);
     }
     const cancelEvent =  async (e: MouseEvent) => {
         if (alreadyPressed) {
@@ -75,7 +77,7 @@ const ConfirmationDialog = forwardRef<HTMLDivElement, ConfirmationDialogProps>((
         }
     }, [showing]);
     return (
-        <Popup showing={showing} dispatch={dispatch} width={width} isCloseOnBackgroundClick={false} closeButtonStyle={{display:"none"}} overlayBackgroundStyle={overlayBackgroundStyle} cancelFunction={cancelFunction} style={style} ref={ref} {...props}>
+        <Popup showing={showing} dispatch={dispatch} width={width} isDefaultCloseOperationEnabled={false} closeButtonStyle={{display:"none"}} overlayBackgroundStyle={overlayBackgroundStyle} cancelFunction={cancelFunction} style={style} ref={ref} {...props}>
             <pre style={preStyle} tabIndex={0} ref={preRef}>{message}</pre>
             <div style={buttonsStyle}>
                 <button type="button" onClick={okEvent}>OK</button>

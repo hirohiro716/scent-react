@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo } from "react";
 import { forwardRef } from "react";
 import { Datetime, StringObject } from "scent-typescript";
 /**
@@ -12,7 +12,7 @@ import { Datetime, StringObject } from "scent-typescript";
  * @param props
  * @returns
  */
-const NearbyTimeTouchInput = forwardRef(({ date, dispatch, incrementMinutes = 10, style, selectElementStyle: inputStyle, buttonElementStyle: buttonStyle, ...props }, ref) => {
+const NearbyTimeTouchInput = forwardRef(({ date, dispatch, incrementMinutes = 10, style, selectElementStyle: selectStyle, buttonElementStyle: buttonStyle, ...props }, ref) => {
     const internalStyle = {};
     internalStyle.display = "inline-block";
     const rowStyle = {};
@@ -25,28 +25,32 @@ const NearbyTimeTouchInput = forwardRef(({ date, dispatch, incrementMinutes = 10
     selectElementInternalStyle.textAlign = "center";
     const buttonElementInternalStyle = {};
     buttonElementInternalStyle.width = "2em";
-    const [currentTime] = useState(date ? date : new Datetime());
+    const currentTime = useMemo(() => date ? date : new Datetime(), [date]);
     const hourChangeEventHandler = (event) => {
         const hour = StringObject.from(event.currentTarget.value).toNumber();
         if (hour !== null) {
-            currentTime.setHour(hour);
-            dispatch(currentTime.clone());
+            const time = currentTime.clone();
+            time.setHour(hour);
+            dispatch(time);
         }
     };
     const minuteChangeEventHandler = (event) => {
         const minute = StringObject.from(event.currentTarget.value).toNumber();
         if (minute !== null) {
-            currentTime.setMinute(minute);
-            dispatch(currentTime.clone());
+            const time = currentTime.clone();
+            time.setMinute(minute);
+            dispatch(time);
         }
     };
     const goForwardMinute = () => {
-        currentTime.addMinute(incrementMinutes);
-        dispatch(currentTime.clone());
+        const futureTime = currentTime.clone();
+        futureTime.addMinute(incrementMinutes);
+        dispatch(futureTime);
     };
     const goBackMinute = () => {
-        currentTime.addMinute(incrementMinutes * -1);
-        dispatch(currentTime.clone());
+        const pastTime = currentTime.clone();
+        pastTime.addMinute(incrementMinutes * -1);
+        dispatch(pastTime);
     };
     const dialogID = new StringObject(props.id);
     if (dialogID.length() === 0) {
@@ -54,13 +58,13 @@ const NearbyTimeTouchInput = forwardRef(({ date, dispatch, incrementMinutes = 10
     }
     return (React.createElement("div", { style: { ...internalStyle, ...style }, ref: ref, ...props },
         React.createElement("div", { style: rowStyle },
-            React.createElement("select", { onChange: hourChangeEventHandler, value: currentTime.getHour() }, [...Array(24)].map((value, hour) => {
-                return (React.createElement("option", { key: dialogID.append("-hour-option").append(hour).toString(), value: hour },
+            React.createElement("select", { onChange: hourChangeEventHandler, value: currentTime.getHour(), style: { ...selectElementInternalStyle, ...selectStyle } }, [...Array(24)].map((value, hour) => {
+                return (React.createElement("option", { key: dialogID.clone().append("-hour-option").append(hour).toString(), value: hour },
                     hour,
                     "\u6642"));
             })),
-            React.createElement("select", { onChange: minuteChangeEventHandler, value: currentTime.getMinute() }, [...Array(60)].map((value, minute) => {
-                return (React.createElement("option", { key: dialogID.append("-minute-option").append(minute).toString(), value: minute },
+            React.createElement("select", { onChange: minuteChangeEventHandler, value: currentTime.getMinute(), style: { ...selectElementInternalStyle, ...selectStyle } }, [...Array(60)].map((value, minute) => {
+                return (React.createElement("option", { key: dialogID.clone().append("-minute-option").append(minute).toString(), value: minute },
                     minute,
                     "\u5206"));
             })),

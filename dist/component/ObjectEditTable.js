@@ -64,7 +64,7 @@ const ObjectEditTable = forwardRef(({ properties, objects, objectsTimestamp = 1,
             element = elementMaker(className, changeEventHandler, object, property, elementFinder);
         }
         if (typeof element === "undefined") {
-            element = React.createElement("input", { type: "text", className: className, onChange: changeEventHandler, style: { width: "10em" } });
+            element = React.createElement("input", { type: "text", className: className, onChange: changeEventHandler, defaultValue: StringObject.from(object[property.physicalName]).toString(), style: { width: "10em" } });
         }
         return element;
     };

@@ -9,7 +9,7 @@ import React, { forwardRef } from "react";
  * @param props
  * @returns
  */
-const NumberInput = forwardRef(({ isAllowDecimals = true, isAllowNegativeNumbers = true, isSelectAllOnFocus = true, style, onFocus, onBlur, onChange, ...props }, ref) => {
+const NumberInput = forwardRef(({ isAllowDecimals = true, isAllowNegativeNumbers = true, isSelectAllOnFocus = true, style, onFocus, onChange, ...props }, ref) => {
     const inputInternalStyle = {};
     inputInternalStyle.textAlign = "right";
     const inputFocusEventHandler = (event) => {
@@ -18,17 +18,6 @@ const NumberInput = forwardRef(({ isAllowDecimals = true, isAllowNegativeNumbers
         }
         if (onFocus) {
             onFocus(event);
-        }
-    };
-    const inputBlurEventHandler = (event) => {
-        const input = event.target;
-        const value = new StringObject(input.value);
-        if (value.clone().extract(-1).equals(".")) {
-            value.extract(0, -1);
-        }
-        input.value = value.toString();
-        if (onBlur) {
-            onBlur(event);
         }
     };
     const inpuChangeEventHandler = (event) => {
@@ -60,7 +49,7 @@ const NumberInput = forwardRef(({ isAllowDecimals = true, isAllowNegativeNumbers
             onChange(event);
         }
     };
-    return (React.createElement("input", { type: "text", inputMode: "decimal", autoComplete: "tel-extension", style: { ...inputInternalStyle, ...style }, onFocus: inputFocusEventHandler, onBlur: inputBlurEventHandler, onChange: inpuChangeEventHandler, ref: ref, ...props }));
+    return (React.createElement("input", { type: "text", inputMode: "decimal", autoComplete: "tel-extension", style: { ...inputInternalStyle, ...style }, onFocus: inputFocusEventHandler, onChange: inpuChangeEventHandler, ref: ref, ...props }));
 });
 NumberInput.displayName = "NumberInput";
 export default NumberInput;

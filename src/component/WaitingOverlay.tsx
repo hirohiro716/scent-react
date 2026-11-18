@@ -24,7 +24,7 @@ const WaitingOverlay = forwardRef<HTMLDivElement, WaitingOverlayProps>(({showing
     popupStyle.backgroundColor = "none";
     popupStyle.boxShadow = "none";
     return (
-        <Popup showing={showing} dispatch={dispatch} width="200px" style={popupStyle} isCloseOnBackgroundClick={false} closeButtonStyle={{display:"none"}} overlayBackgroundStyle={{background:"rgba(255,255,255,0.98)", ...overlayBackgroundStyle}} {...props} ref={ref} >
+        <Popup showing={showing} dispatch={dispatch} width="200px" style={popupStyle} isDefaultCloseOperationEnabled={false} closeButtonStyle={{display:"none"}} overlayBackgroundStyle={{background:"rgba(255,255,255,0.98)", ...overlayBackgroundStyle}} {...props} ref={ref} >
             <WaitingCircle style={{width: width ? width : "4em"}} />
         </Popup>
     );
