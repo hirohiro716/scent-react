@@ -36,22 +36,29 @@ const ZipcodeInput = forwardRef(({ addressInputRef, callbackAfterZipcodeToAddres
             onChange(event);
         }
     };
+    const addressInputHasDefaultValue = (addressInput) => {
+        return StringObject.from(addressInput.value).length() === 0 || StringObject.from(addressInput.value).equals(previousAddress);
+    };
     const blurEventHandler = async (event) => {
         const zipcodeInput = inputRef.current;
         const addressInput = addressInputRef.current;
         if (zipcodeInput !== null && addressInput !== null) {
             if (StringObject.from(zipcodeInput.value).length() >= 7) {
-                if (StringObject.from(addressInput.value).length() === 0 || StringObject.from(addressInput.value).equals(previousAddress)) {
+                if (addressInputHasDefaultValue(addressInput)) {
+                    zipcodeInput.readOnly = true;
+                    addressInput.readOnly = true;
                     const zipcode = new StringObject(zipcodeInput.value);
                     try {
                         const result = await Zipcode.fetchAddress(zipcode.toString());
                         const address = StringObject.join([result.prefecture, result.address]).toString();
-                        addressInput.value = address;
-                        addressInput.setSelectionRange(address.length, address.length);
-                        if (callbackAfterZipcodeToAddress) {
-                            await callbackAfterZipcodeToAddress(address);
+                        if (addressInputHasDefaultValue(addressInput)) {
+                            addressInput.value = address;
+                            addressInput.setSelectionRange(address.length, address.length);
+                            if (callbackAfterZipcodeToAddress) {
+                                await callbackAfterZipcodeToAddress(address);
+                            }
+                            setPreviousAddress(address);
                         }
-                        setPreviousAddress(address);
                     }
                     catch (error) {
                         try {
@@ -64,6 +71,10 @@ const ZipcodeInput = forwardRef(({ addressInputRef, callbackAfterZipcodeToAddres
                         catch (error) {
                             console.log(error);
                         }
+                    }
+                    finally {
+                        zipcodeInput.readOnly = false;
+                        addressInput.readOnly = false;
                     }
                 }
             }

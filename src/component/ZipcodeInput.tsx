@@ -42,22 +42,29 @@ const ZipcodeInput = forwardRef<HTMLInputElement, ZipcodeInputProps>(({addressIn
             onChange(event);
         }
     }
+    const addressInputHasDefaultValue = (addressInput: HTMLInputElement): boolean => {
+        return StringObject.from(addressInput.value).length() === 0 || StringObject.from(addressInput.value).equals(previousAddress)
+    }
     const blurEventHandler: ReactEventHandler<HTMLInputElement> = async (event: React.FocusEvent<HTMLInputElement>) => {
         const zipcodeInput = inputRef.current;
         const addressInput = addressInputRef.current;
         if (zipcodeInput !== null && addressInput !== null) {
             if (StringObject.from(zipcodeInput.value).length() >= 7) {
-                if (StringObject.from(addressInput.value).length() === 0 || StringObject.from(addressInput.value).equals(previousAddress)) {
+                if (addressInputHasDefaultValue(addressInput)) {
+                    zipcodeInput.readOnly = true;
+                    addressInput.readOnly = true;
                     const zipcode = new StringObject(zipcodeInput.value);
                     try {
                         const result = await Zipcode.fetchAddress(zipcode.toString());
                         const address = StringObject.join([result.prefecture, result.address]).toString();
-                        addressInput.value = address;
-                        addressInput.setSelectionRange(address.length, address.length);
-                        if (callbackAfterZipcodeToAddress) {
-                            await callbackAfterZipcodeToAddress(address);
+                        if (addressInputHasDefaultValue(addressInput)) {
+                            addressInput.value = address;
+                            addressInput.setSelectionRange(address.length, address.length);
+                            if (callbackAfterZipcodeToAddress) {
+                                await callbackAfterZipcodeToAddress(address);
+                            }
+                            setPreviousAddress(address);
                         }
-                        setPreviousAddress(address);
                     } catch (error: any) {
                         try {
                             if (error.message.includes("No address matches") && zipcode.equals(invalidZipcode) === false) {
@@ -68,6 +75,9 @@ const ZipcodeInput = forwardRef<HTMLInputElement, ZipcodeInputProps>(({addressIn
                         } catch (error: any) {
                             console.log(error);
                         }
+                    } finally {
+                        zipcodeInput.readOnly = false;
+                        addressInput.readOnly = false;
                     }
                 }
             }
